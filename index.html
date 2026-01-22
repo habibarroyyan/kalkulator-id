@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator - MA Muhammadiyah 1 Paciran</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #1e3a8a; /* Biru Tua Muhammadiyah */
+            --secondary-color: #fbbf24; /* Kuning Emas */
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937; /* Warna Teks Angka */
+            --btn-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Container Utama Aplikasi */
+        .app-container {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER ATAS */
+        .app-header {
+            padding: 20px 20px 10px 20px;
+            text-align: center;
+            background-color: #ffffff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .school-name {
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .school-year {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: #eff6ff;
+            color: var(--primary-color);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #dbeafe;
+        }
+
+        .user-badge span {
+            margin-left: 5px;
+        }
+
+        /* Layar Kalkulator */
+        .calculator-screen {
+            background-color: #111827;
+            color: white;
+            padding: 25px;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 110px;
+        }
+
+        .previous-operand {
+            color: #9ca3af;
+            font-size: 1rem;
+            min-height: 20px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .current-operand {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 600;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        /* Grid Tombol */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: #e5e7eb;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            font-size: 1.25rem;
+            padding: 22px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+            background-color: var(--btn-bg);
+            color: var(--text-color); /* Warna default teks tombol (Sama dengan angka) */
+        }
+
+        button:hover {
+            background-color: #f9fafb;
+        }
+
+        button:active {
+            background-color: #e5e7eb;
+        }
+
+        .span-two {
+            grid-column: span 2;
+        }
+
+        .operator {
+            color: var(--primary-color);
+            font-weight: 600;
+            background-color: #eff6ff;
+        }
+        
+        .operator:hover {
+            background-color: #dbeafe;
+        }
+
+        /* PERUBAHAN: Tombol Sama Dengan sekarang warnanya sama dengan Angka */
+        .equals {
+            /* Background dihapus agar putih seperti tombol angka */
+            /* Warna teks dihapus agar hitam seperti tombol angka */
+            font-weight: 600;
+        }
+
+        .equals:hover {
+            background-color: #f3f4f6; /* Efek hover sama seperti tombol angka */
+        }
+
+        .clear, .delete {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        /* FOOTER BAWAH */
+        .app-footer {
+            background-color: var(--primary-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .footer-logo {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 50%;
+            padding: 3px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .footer-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: contain;
+            background-color: white;
+        }
+
+        .footer-text {
+            font-size: 10px;
+            opacity: 0.8;
+            text-align: center;
+        }
+
+        /* Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px 20px;
+            position: fixed;
+            z-index: 1;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- BAGIAN ATAS: Nama & Identitas -->
+        <header class="app-header">
+            <div class="school-name">MA MUHAMMADIYAH 1 PACIRAN</div>
+            <div class="school-year">TAHUN PELAJARAN 2025/2026</div>
+            <div class="user-badge">
+                👤 <span>Mohammad Habib Ar Roiyyan</span>
+            </div>
+        </header>
+
+        <!-- LAYAR KALKULATOR -->
+        <div class="calculator-screen">
+            <div data-previous-operand class="previous-operand"></div>
+            <div data-current-operand class="current-operand">0</div>
+        </div>
+
+        <!-- TOMBOL KALKULATOR -->
+        <div class="buttons-grid">
+            <button data-all-clear class="span-two clear">AC</button>
+            <button data-delete class="delete">DEL</button>
+            <button data-operation class="operator">÷</button>
+            
+            <button data-number>1</button>
+            <button data-number>2</button>
+            <button data-number>3</button>
+            <button data-operation class="operator">*</button>
+            
+            <button data-number>4</button>
+            <button data-number>5</button>
+            <button data-number>6</button>
+            <button data-operation class="operator">+</button>
+            
+            <button data-number>7</button>
+            <button data-number>8</button>
+            <button data-number>9</button>
+            <button data-operation class="operator">-</button>
+            
+            <button data-number>.</button>
+            <button data-number>0</button>
+            <!-- Tombol sama dengan sekarang kelasnya equals tapi stylenya default (putih) -->
+            <button data-equals class="span-two equals">=</button>
+        </div>
+
+        <!-- BAGIAN BAWAH: Logo -->
+        <footer class="app-footer">
+            <div class="footer-logo">
+                <img src="https://z-cdn-media.chatglm.cn/files/b6a5f6b9-4b22-4aa0-8064-0316c66e4bce.png?auth_key=1869053677-22d11aaa2bd945f49a7ddd6d0a90d46b-0-4e6639330f4c17ac2877ae669d6e58f4" alt="Logo MA Muhammadiyah 1 Paciran">
+            </div>
+            <div class="footer-text">
+                &copy; 2025 MA Muhammadiyah 1 Paciran
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Hasil disalin ke clipboard!</div>
+
+    <script>
+        class Calculator {
+            constructor(previousOperandTextElement, currentOperandTextElement) {
+                this.previousOperandTextElement = previousOperandTextElement;
+                this.currentOperandTextElement = currentOperandTextElement;
+                this.clear();
+            }
+
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+            }
+
+            delete() {
+                if (this.currentOperand === '0') return;
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') this.currentOperand = '0';
+            }
+
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+            }
+
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.compute();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '';
+            }
+
+            compute() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+                
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '*':
+                        computation = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            showToast("Tidak bisa membagi dengan nol!");
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+                this.currentOperand = computation;
+                this.operation = undefined;
+                this.previousOperand = '';
+            }
+
+            getDisplayNumber(number) {
+                const stringNumber = number.toString();
+                const integerDigits = parseFloat(stringNumber.split('.')[0]);
+                const decimalDigits = stringNumber.split('.')[1];
+                let integerDisplay;
+                if (isNaN(integerDigits)) {
+                    integerDisplay = '';
+                } else {
+                    integerDisplay = integerDigits.toLocaleString('id-ID', { maximumFractionDigits: 0 });
+                }
+                if (decimalDigits != null) {
+                    return `${integerDisplay},${decimalDigits}`;
+                } else {
+                    return integerDisplay;
+                }
+            }
+
+            updateDisplay() {
+                this.currentOperandTextElement.innerText = this.getDisplayNumber(this.currentOperand);
+                if (this.operation != null) {
+                    this.previousOperandTextElement.innerText = 
+                        `${this.getDisplayNumber(this.previousOperand)} ${this.operation}`;
+                } else {
+                    this.previousOperandTextElement.innerText = '';
+                }
+            }
+        }
+
+        // Inisialisasi Elemen
+        const numberButtons = document.querySelectorAll('[data-number]');
+        const operationButtons = document.querySelectorAll('[data-operation]');
+        const equalsButton = document.querySelector('[data-equals]');
+        const deleteButton = document.querySelector('[data-delete]');
+        const allClearButton = document.querySelector('[data-all-clear]');
+        const previousOperandTextElement = document.querySelector('[data-previous-operand]');
+        const currentOperandTextElement = document.querySelector('[data-current-operand]');
+
+        const calculator = new Calculator(previousOperandTextElement, currentOperandTextElement);
+
+        // Event Listeners
+        numberButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                calculator.appendNumber(button.innerText);
+                calculator.updateDisplay();
+            });
+        });
+
+        operationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                calculator.chooseOperation(button.innerText);
+                calculator.updateDisplay();
+            });
+        });
+
+        equalsButton.addEventListener('click', () => {
+            calculator.compute();
+            calculator.updateDisplay();
+        });
+
+        allClearButton.addEventListener('click', () => {
+            calculator.clear();
+            calculator.updateDisplay();
+        });
+
+        deleteButton.addEventListener('click', () => {
+            calculator.delete();
+            calculator.updateDisplay();
+        });
+
+        // Keyboard Support
+        document.addEventListener('keydown', (e) => {
+            if ((e.key >= 0 && e.key <= 9) || e.key === '.') calculator.appendNumber(e.key);
+            if (e.key === '+' || e.key === '-') calculator.chooseOperation(e.key);
+            if (e.key === '*') calculator.chooseOperation('*');
+            if (e.key === '/') calculator.chooseOperation('÷');
+            if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculator.compute();
+            }
+            if (e.key === 'Backspace') calculator.delete();
+            if (e.key === 'Escape') calculator.clear();
+            calculator.updateDisplay();
+        });
+
+        // Copy to Clipboard Feature
+        currentOperandTextElement.addEventListener('click', () => {
+            if (currentOperandTextElement.innerText !== '0' && currentOperandTextElement.innerText !== '') {
+                navigator.clipboard.writeText(currentOperandTextElement.innerText.replace(/\./g, '').replace(',', '.'));
+                showToast("Hasil disalin ke clipboard!");
+            }
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "toast show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+    </script>
+</body>
+</html>
